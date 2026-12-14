@@ -9,7 +9,7 @@
     "client": "react-scripts start",
     "build": "react-scripts build",
     "start": "node server/index.js",
-    "install-all": "npm install && cd client && npm install"
+    "install-all": "npm install"
   },
   "keywords": [
     "meeting",

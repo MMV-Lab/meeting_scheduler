@@ -200,3 +200,264 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+/* ---- Layout helpers ---- */
+.briefing {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.time-display {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+.presenter-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.table-cell {
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.table-empty {
+  padding: 2rem 1.5rem;
+  color: #666;
+}
+
+.btn-plain {
+  background: #eef0f6;
+  color: #333;
+}
+
+.modal-wide {
+  max-width: 720px;
+}
+
+.modal p {
+  color: #444;
+  line-height: 1.5;
+}
+
+.radio-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border: 2px solid #e1e5e9;
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  color: #444;
+  line-height: 1.4;
+}
+
+.radio-option input {
+  margin-top: 0.25rem;
+}
+
+.admin-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---- Calendar invites ---- */
+.table-row.table-row-admin {
+  grid-template-columns: auto 1.3fr 0.8fr 1fr 1fr auto;
+  cursor: default;
+}
+
+.select-cell input,
+.select-all input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #667eea;
+}
+
+.invite-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.5rem;
+  background: rgba(102, 126, 234, 0.08);
+  border-bottom: 1px solid #e6e8f5;
+}
+
+.select-all {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: #444;
+  cursor: pointer;
+}
+
+.invite-toolbar-count {
+  flex: 1;
+  color: #666;
+  font-size: 0.95rem;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.date-cell .badge {
+  display: block;
+  width: fit-content;
+  white-space: normal;
+}
+
+.badge-muted { background: #eef0f3; color: #6b7280; }
+.badge-ok { background: #e3f7ea; color: #1e7a45; }
+.badge-warn { background: #fff0d6; color: #9a5b00; }
+.badge-info { background: #e6eefb; color: #2c5aa0; }
+.badge-danger { background: #fde5e5; color: #b42318; }
+
+.pending-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: #fff7e6;
+  border: 1px solid #f0c36d;
+  color: #6b4400;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.pending-banner > div {
+  flex: 1;
+  min-width: 240px;
+  line-height: 1.5;
+}
+
+.invite-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid #e6e8f5;
+  border-radius: 12px;
+}
+
+.invite-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.invite-item:last-child {
+  border-bottom: none;
+}
+
+.invite-item .badge {
+  margin-top: 0.15rem;
+  min-width: 6.5rem;
+  text-align: center;
+}
+
+.invite-item-body {
+  flex: 1;
+  color: #333;
+}
+
+.invite-item-note {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.invite-item-error {
+  font-size: 0.85rem;
+  color: #c53030;
+}
+
+.invite-item-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.invite-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #1e7a45;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #667eea;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.invite-summary p {
+  font-size: 0.92rem;
+  margin-bottom: 0.5rem;
+}
+
+.invite-warning {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  color: #9a5b00 !important;
+}
+
+.invite-warning svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.modal-actions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.confirm-bar {
+  background: #fff7e6;
+  border: 1px solid #f0c36d;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+
+.confirm-bar span {
+  flex: 1;
+  min-width: 200px;
+  color: #6b4400;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .table-row.table-row-admin {
+    grid-template-columns: 1fr;
+  }
+}

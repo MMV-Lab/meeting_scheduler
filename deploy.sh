@@ -4,14 +4,14 @@ echo "🚀 Deploying Biospec Group Meeting Scheduler..."
 
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
-    echo "❌ Node.js is not installed. Please install Node.js 16+ first."
+    echo "❌ Node.js is not installed. Please install Node.js 18+ first."
     exit 1
 fi
 
 # Check Node.js version
 NODE_VERSION=$(node -v | cut -d'v' -f2 | cut -d'.' -f1)
-if [ "$NODE_VERSION" -lt 16 ]; then
-    echo "❌ Node.js version 16+ is required. Current version: $(node -v)"
+if [ "$NODE_VERSION" -lt 18 ]; then
+    echo "❌ Node.js version 18+ is required. Current version: $(node -v)"
     exit 1
 fi
 
@@ -28,7 +28,6 @@ fi
 
 # Build the React app
 echo "🔨 Building React app..."
-cd client
 npm run build
 
 if [ $? -ne 0 ]; then
@@ -36,14 +35,12 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-cd ..
-
 echo "✅ Build completed successfully!"
 
 # Check if .env file exists
 if [ ! -f .env ]; then
-    echo "⚠️  Warning: .env file not found. Please create one with your email credentials."
-    echo "   Copy env.example to .env and update with your Gmail credentials."
+    echo "⚠️  Warning: .env file not found. Please create one."
+    echo "   Copy env.example to .env and fill in the passcodes and Brevo settings."
 fi
 
 echo ""
@@ -57,5 +54,3 @@ echo ""
 echo "The app will be available at:"
 echo "  Frontend: http://localhost:3000"
 echo "  Backend:  http://localhost:3001"
-echo ""
-echo "Default passcode: BiospecParty"

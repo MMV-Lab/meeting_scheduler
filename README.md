@@ -1,228 +1,104 @@
 # Biospec Group Meeting Scheduler
 
-A modern, beautiful web application for organizing and managing group meeting presentation schedules. Built with React, Node.js, and Express.
+A small internal web app that shows when the next group meeting is and who presents, lets people swap presenters or move meetings, and keeps everyone's calendar and inbox in step.
 
-## Features
+- **Frontend:** React (Create React App), in `src/`
+- **Backend:** Express, in `server/` (runs as a Vercel serverless function)
+- **Storage:** Vercel KV / Upstash Redis in production, JSON files in `server/data/` locally
+- **Email:** Brevo SMTP
+- **Weekly job:** Vercel Cron, Fridays 07:00 UTC (`vercel.json`)
 
-- 🔐 **Secure Access**: Password-protected access with customizable passcode
-- 📅 **Automatic Scheduling**: Generates random presentation schedules every two weeks
-- 📧 **Email Automation**: Automatic reminders sent every Friday
-- 🔄 **Smart Rescheduling**: Automatically adjusts dates when meetings are skipped or rescheduled
-- 👥 **Presenter Management**: Swap presenters between different meeting dates
-- 📱 **Responsive Design**: Beautiful, modern UI that works on all devices
-- 🎨 **Vivid Color Palette**: Modern design with smooth animations and gradients
+## What it does
 
-## How It Works
+**Everyone (user passcode)**
+- See the upcoming schedule
+- Swap two presenters, skip a meeting, change a meeting's date
 
-1. **Initial Setup**: Generates a random presentation schedule starting from September 8th, 2025
-2. **Weekly Automation**: Every Friday at 9 AM, the system:
-   - Checks if there's a meeting the following Monday
-   - Sends appropriate reminders to group members
-   - Manages schedule updates and new round generation
-3. **Schedule Management**: Users can swap presenters, skip meetings, and change dates
-4. **Smart Rescheduling**: Automatically maintains two-week intervals when dates are changed
+**Admin (admin passcode)**
+- Change meeting times, assign/remove presenters, delete meetings
+- Manage members and observers, regenerate or refill the schedule
+- **Send calendar invites** for selected meetings (see below)
+- **Message the group** with a free-text email (title + content)
+- Send reminders manually
 
-## Technology Stack
+**Automatically, every Friday**
+- If there is a meeting next week: a reminder with the calendar invite goes to everyone
+- Otherwise, if there is a meeting the week after: a reminder goes to its presenters
+- The full schedule is mailed to `SCHEDULE_REPORT_EMAIL`
+- When fewer than 5 meetings are left, a new round is generated
 
-- **Frontend**: React 18, TypeScript, CSS3 with modern animations
-- **Backend**: Node.js, Express.js
-- **Email**: Email service with SendGrid
-- **Scheduling**: Node-cron for automated tasks
-- **Styling**: Custom CSS with glassmorphism effects and gradients
+## How emails are sent
 
-## Installation
+Every group email is **one message**: all members in "To", the admin (`ADMIN_EMAIL`) in "Cc". Replies go to the admin.
 
-### Prerequisites
+Every send dialog has two buttons:
 
-- Node.js 16+ 
-- npm or yarn
-- Gmail account (for email functionality)
+- **Send test to me only** — the identical email (and calendar invite) goes to `ADMIN_EMAIL` alone, marked `[TEST]`. Nothing is recorded as sent.
+- **Send to everyone** — the real thing, after a confirmation step.
 
-### Setup
+## Calendar invites
 
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd meeting_scheduler
-   ```
+Tick meetings in the schedule (or "Select all") and click **Send calendar invites**. One email goes out per meeting, because calendar apps only accept one event per invite email.
 
-2. **Install dependencies**
-   ```bash
-   npm run install-all
-   ```
+Each meeting has a permanent ID that is used as the calendar event's UID. That is what keeps calendars tidy:
 
-3. **Configure environment variables**
-   ```bash
-   cp env.example .env
-   ```
-   
-   Edit `.env` file with your email credentials:
-   ```env
-   EMAIL_USER=your-email@gmail.com
-   EMAIL_PASS=your-app-password
-   ```
+| What happened | What the app does | What people see |
+| --- | --- | --- |
+| Invite sent | Remembers the date and time that were sent | Meeting appears in their calendar |
+| Date or time changed afterwards | Row shows **Moved — update not sent**; a banner offers **Review & send updates** | After the update is sent, the *existing* calendar entry moves. No duplicate, no manual cancel. |
+| Meeting deleted or skipped afterwards | A cancellation is queued and shown in the same banner | After it is sent, the calendar entry is removed |
+| Only presenters changed | Row shows **presenters changed since**; re-sending is optional | The weekly reminder refreshes the entry anyway |
 
-4. **Generate Gmail App Password**
-   - Go to [Google Account Settings](https://myaccount.google.com/apppasswords)
-   - Generate an app password for "Mail"
-   - Use this password in your `.env` file
+Updates are never sent automatically. Make all your edits first (for example a date change that shifts every following meeting), then send the updates once.
 
-5. **Start the application**
-   ```bash
-   npm run dev
-   ```
+Tip: Brevo's free plan allows 300 deliveries a day and counts every recipient. With 30 people that is about 9 invites a day, so send invites for the next few months rather than the whole list. The dialog warns when a batch would go over `EMAIL_DAILY_LIMIT`.
 
-   This will start both the backend server (port 3001) and React frontend (port 3000).
+## Local development
 
-## Usage
+Requires Node.js 18 or newer.
 
-### Access the Application
-
-1. Open your browser and navigate to `http://localhost:3000`
-2. Enter the passcode: `BiospecParty`
-3. View and manage your presentation schedule
-
-### Available Actions
-
-- **View Schedule**: See all upcoming presentations with dates and presenters
-- **Swap Presenters**: Exchange presenters between different meeting dates
-- **Skip Meeting**: Remove a meeting and automatically adjust subsequent dates
-- **Change Date**: Modify a meeting date and automatically adjust the schedule
-
-### Email Automation
-
-The system automatically sends emails every Friday:
-- **Meeting Reminders**: Sent to all group members when a meeting is scheduled
-- **Presentation Reminders**: Sent to upcoming presenters after a meeting occurs
-- **Schedule Updates**: Notifications when new rounds are generated
-
-## Configuration
-
-### Group Members
-
-Edit the `groupMembers` array in `server/index.js` to add or remove members:
-
-```javascript
-let groupMembers = [
-  { name: "Dr. Sarah Johnson", email: "sarah.johnson@biospec.edu" },
-  { name: "Prof. Michael Chen", email: "m.chen@biospec.edu" },
-  // Add more members...
-];
+```bash
+npm install
+cp env.example .env    # then edit .env
+npm run dev            # backend on :3001, frontend on :3000
 ```
 
-### Meeting Schedule
+Set `EMAIL_DRY_RUN=true` in `.env` to log emails to the console instead of sending them.
 
-- **Frequency**: Every two weeks on Monday
-- **Start Date**: September 8th, 2025 (configurable)
-- **Presenters**: 2 per meeting
-- **Auto-generation**: New rounds created when <1/3 of members haven't presented
+## Environment variables
 
-### Passcode
+| Variable | Purpose |
+| --- | --- |
+| `USER_PASSCODE` | Passcode for regular users |
+| `ADMIN_PASSCODE` | Passcode for the admin |
+| `ADMIN_EMAIL` | Admin address: Cc on group emails, sole recipient of test sends, reply-to. Falls back to `SCHEDULE_REPORT_EMAIL`. |
+| `SCHEDULE_REPORT_EMAIL` | Receives the weekly full-schedule report |
+| `BREVO_SMTP_USER`, `BREVO_SMTP_KEY` | Brevo SMTP credentials |
+| `BREVO_FROM_EMAIL` | Verified sender address |
+| `GROUP_ZOOM_LINK` | Zoom link put into invites and reminders |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Vercel KV / Upstash (or `UPSTASH_REDIS_REST_URL` / `_TOKEN`) |
+| `CRON_SECRET` | Optional secret for triggering the weekly job by hand |
+| `MEETING_DURATION_MINUTES` | Length of the calendar entry (default 120) |
+| `EMAIL_DAILY_LIMIT` | Daily delivery allowance used for the warning (default 300) |
+| `EMAIL_DRY_RUN` | `true` = log emails instead of sending |
 
-Change the `PASSCODE` constant in `server/index.js`:
+Passcodes live only in environment variables. Never write them into the repository.
 
-```javascript
-const PASSCODE = "YourNewPasscode";
+## Deployment (Vercel)
+
+1. Push to GitHub and import the repository in Vercel.
+2. Add the environment variables above under Project → Settings → Environment Variables.
+3. Connect a KV / Upstash Redis store to the project.
+4. Deploy. The cron in `vercel.json` calls `/api/admin/run-reminder-check` every Friday.
+
+## Project layout
+
 ```
-
-## Deployment
-
-### GitHub (Recommended for Private Repos)
-
-1. Create a private GitHub repository
-2. Push your code:
-   ```bash
-   git add .
-   git commit -m "Initial commit"
-   git push origin main
-   ```
-
-### Vercel Deployment
-
-1. Install Vercel CLI:
-   ```bash
-   npm i -g vercel
-   ```
-
-2. Deploy:
-   ```bash
-   vercel
-   ```
-
-3. Set environment variables in Vercel dashboard
-
-### Environment Variables for Production
-
-- `EMAIL_USER`: Your Gmail address
-- `EMAIL_PASS`: Your Gmail app password
-- `PORT`: Server port (optional, defaults to 3001)
-
-## Security Considerations
-
-- **Private Repository**: Keep the repository private due to hardcoded passcode
-- **Environment Variables**: Never commit `.env` files
-- **Email Security**: Use app passwords, not regular passwords
-- **Access Control**: Consider implementing additional authentication for production
-
-## Customization
-
-### UI Colors and Styling
-
-Edit `client/src/index.css` to customize:
-- Color schemes
-- Animations
-- Typography
-- Layout spacing
-
-### Email Templates
-
-Modify email content in `server/index.js`:
-- Meeting reminders
-- Presentation notifications
-- Schedule updates
-
-### Meeting Rules
-
-Adjust scheduling logic in `server/index.js`:
-- Meeting frequency
-- Presenter count
-- Round generation rules
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Email not sending**: Check Gmail app password and 2FA settings
-2. **Port conflicts**: Change PORT in .env file
-3. **Build errors**: Ensure Node.js version is 16+
-4. **CORS issues**: Check server configuration
-
-### Logs
-
-Check server console for:
-- Schedule generation logs
-- Email sending status
-- API request logs
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## License
-
-MIT License - see LICENSE file for details
-
-## Support
-
-For issues and questions:
-1. Check the troubleshooting section
-2. Review server logs
-3. Create a GitHub issue with detailed information
-
----
-
-**Built with ❤️ for the Biospec Group**
+server/index.js        routes, schedule logic, weekly job
+server/persistence.js  KV / local-file storage
+server/mailer.js       Brevo transport, recipients (To / Cc / test mode)
+server/emails.js       email texts
+server/ics.js          calendar invite (iCalendar) generation
+server/dates.js        date helpers (Europe/Berlin)
+src/App.js             the whole UI
+```
